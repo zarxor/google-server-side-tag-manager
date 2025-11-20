@@ -1,0 +1,7 @@
+# Local environment configuration
+.env
+
+# Common noise
+node_modules/
+.DS_Store
+*.log

@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  tagging:
+    image: gcr.io/cloud-tagging-10302018/gtm-cloud-image:stable
+    depends_on:
+      - preview
+    environment:
+      # Replace GTM_CONTAINER_CONFIG with the container config string downloaded from your GTM server container.
+      - CONTAINER_CONFIG=${GTM_CONTAINER_CONFIG:?Set GTM_CONTAINER_CONFIG to your GTM server container config}
+      - RUN_AS_PREVIEW_SERVER=false
+      # Point the tagging server to the preview service running in this compose stack.
+      - PREVIEW_SERVER_URL=http://preview:8080
+      - PORT=8080
+    expose:
+      - "8080"
+    #ports:
+    #  - "8080:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["/nodejs/bin/node", "/app/health_checker_bin.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  preview:
+    image: gcr.io/cloud-tagging-10302018/gtm-cloud-image:stable
+    environment:
+      - CONTAINER_CONFIG=${GTM_CONTAINER_CONFIG:?Set GTM_CONTAINER_CONFIG to your GTM server container config}
+      - RUN_AS_PREVIEW_SERVER=true
+      - PORT=8080
+    expose:
+      - "8080"
+    #ports:
+    #  - "8081:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["/nodejs/bin/node", "/app/health_checker_bin.js"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
